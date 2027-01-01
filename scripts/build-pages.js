@@ -14,3 +14,6 @@ execSync(
 // lets links such as /Twiggy/cart work when opened or refreshed.
 fs.copyFileSync("dist/index.html", "dist/404.html");
 fs.writeFileSync("dist/.nojekyll", "");
+
+// Shows which commit is live, at /Twiggy/version.txt.
+fs.writeFileSync("dist/version.txt", execSync("git rev-parse HEAD"));
