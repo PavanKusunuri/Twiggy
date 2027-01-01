@@ -9,6 +9,9 @@ Twiggy is a replica of a popular food delivery app named Swiggy. I created this 
 
 ## Deploy to GitHub Pages
 
+Every push to `master` builds the app and publishes it to the `gh-pages`
+branch, using `.github/workflows/deploy.yml`. To deploy by hand:
+
     npm run deploy
 
-This builds the app and publishes it to the `gh-pages` branch.
+`/Twiggy/version.txt` on the live site shows which commit is deployed.
