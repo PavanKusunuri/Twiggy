@@ -1,50 +1,157 @@
 import { useState, useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import DishItem from "./DishItem";
 import Shimmer from "./Shimmer";
-import { useParams } from "react-router-dom";
-import { MENU_URL } from "../utils/constants";
+import { RatingStar, SearchIcon } from "./Icons";
+import { loadMenu } from "../utils/api";
+import { useCart } from "../utils/CartContext";
+import { CITY, formatPrice } from "../utils/constants";
 
-const RestaurantMenu = () => {
-  const [resInfo, setResInfo] = useState(null);
-
-  const { resId } = useParams();
+const MenuPage = ({ resId }) => {
+  const [menu, setMenu] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState("");
+  const [vegOnly, setVegOnly] = useState(false);
+  const { count, total } = useCart();
 
   useEffect(() => {
-    fetchMenu();
-  }, []);
+    let current = true;
+    setFailed(false);
+    loadMenu(resId)
+      .then((result) => current && setMenu(result))
+      .catch((error) => {
+        console.warn("Could not load the menu:", error);
+        if (current) setFailed(true);
+      });
+    return () => {
+      current = false;
+    };
+  }, [resId, attempt]);
 
-  const fetchMenu = async () => {
-    const data = await fetch(MENU_URL + resId);
-    const json = await data.json();
-    setResInfo(json.data);
-  };
-
-  if (resInfo === null) {
-    return <Shimmer />;
+  if (failed) {
+    return (
+      <div className="container empty">
+        <h2>We couldn't load this menu</h2>
+        <p>Check your connection and try again.</p>
+        <button
+          type="button"
+          className="primary-btn"
+          onClick={() => setAttempt(attempt + 1)}
+        >
+          Retry
+        </button>
+        <p>
+          <Link to="/">Back to restaurants</Link>
+        </p>
+      </div>
+    );
   }
 
-  const { name, cuisines, costForTwoMessage } =
-    resInfo?.cards[0]?.card?.card?.info;
-  const { itemCards } =
-    resInfo?.cards[2]?.groupedCard?.cardGroupMap?.REGULAR?.cards[1]?.card?.card;
+  if (!menu) return <Shimmer type="menu" />;
 
-  console.log(itemCards);
+  const { restaurant, categories } = menu;
+  const search = query.trim().toLowerCase();
+  const visible = categories
+    .map((category) => ({
+      ...category,
+      items: category.items.filter(
+        (dish) =>
+          (!vegOnly || dish.isVeg) && dish.name.toLowerCase().includes(search)
+      ),
+    }))
+    .filter((category) => category.items.length);
+
   return (
-    <div className="menu">
-      <h1>{name} </h1>
-      <h3>{cuisines}</h3>
-      <h3>{costForTwoMessage}</h3>
+    <div className="container narrow menu">
+      <p className="breadcrumbs">
+        <Link to="/">Home</Link> / {CITY} / <span>{restaurant.name}</span>
+      </p>
+      <h1>{restaurant.name}</h1>
 
-      <h2> Menu </h2>
+      <div className="info-panel">
+        <div className="info-card">
+          <p className="info-line">
+            <RatingStar />
+            {restaurant.rating || "New"}
+            {restaurant.costForTwo && (
+              <span>• {formatPrice(restaurant.costForTwo)} for two</span>
+            )}
+          </p>
+          <p className="cuisines">{restaurant.cuisines.join(", ")}</p>
+          <p className="info-muted">
+            {[
+              restaurant.area,
+              restaurant.deliveryTime && `${restaurant.deliveryTime} mins`,
+            ]
+              .filter(Boolean)
+              .join(" • ")}
+          </p>
+        </div>
+      </div>
 
-      <ul>
-        {itemCards.map((item) => (
-          <li key={item.card.info.id}>{item.card.info.name}</li>
-        ))}
-        <li>Burgers</li>
-        <li>Diet Coke</li>
-      </ul>
+      <form
+        className="search-bar"
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search for dishes"
+          aria-label="Search for dishes"
+        />
+        <SearchIcon />
+      </form>
+
+      <div className="filters">
+        <button
+          type="button"
+          className="chip"
+          aria-pressed={vegOnly}
+          onClick={() => setVegOnly(!vegOnly)}
+        >
+          Veg only
+          {vegOnly && <span aria-hidden="true">✕</span>}
+        </button>
+      </div>
+
+      {visible.length === 0 && (
+        <div className="empty">
+          <h3>No dishes match</h3>
+        </div>
+      )}
+
+      {visible.map((category) => (
+        <details key={category.title} className="menu-category" open>
+          <summary>
+            {category.title} ({category.items.length})
+          </summary>
+          <ul>
+            {category.items.map((dish) => (
+              <DishItem key={dish.id} dish={dish} restaurant={restaurant} />
+            ))}
+          </ul>
+        </details>
+      ))}
+
+      {count > 0 && (
+        <Link to="/cart" className="cart-bar">
+          <span>
+            {count} {count === 1 ? "item" : "items"} | {formatPrice(total)}
+          </span>
+          <span>VIEW CART →</span>
+        </Link>
+      )}
     </div>
   );
+};
+
+// The key resets the page's state when moving between restaurants.
+const RestaurantMenu = () => {
+  const { resId } = useParams();
+  return <MenuPage key={resId} resId={resId} />;
 };
 
 export default RestaurantMenu;

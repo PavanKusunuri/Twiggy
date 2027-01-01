@@ -1,9 +1,13 @@
 const About = () => {
   return (
-    <div>
-      <h1> About </h1>
-      <h2> This is a replica of Swiggy</h2>
+    <div className="container narrow page">
+      <h1>About us</h1>
+      <p>
+        Twiggy is a food delivery app built to practise React. Its design takes
+        after Swiggy. It is not affiliated with Swiggy.
+      </p>
     </div>
   );
 };
+
 export default About;
