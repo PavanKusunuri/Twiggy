@@ -1,84 +1,193 @@
 import { useState, useEffect } from "react";
+import Carousel from "./Carousel";
+import FoodImage from "./FoodImage";
 import RestaurantCard from "./RestaurantCard";
 import Shimmer from "./Shimmer";
-import { Link } from "react-router-dom";
+import { SearchIcon } from "./Icons";
+import { getCachedRestaurants, loadRestaurants } from "../utils/api";
+import { CITY } from "../utils/constants";
+
+const FILTERS = [
+  { key: "fast", label: "Fast Delivery", test: (r) => r.deliveryTime <= 30 },
+  { key: "rated", label: "Ratings 4.0+", test: (r) => r.rating >= 4 },
+  { key: "veg", label: "Pure Veg", test: (r) => r.isVeg },
+  { key: "offers", label: "Offers", test: (r) => r.offer },
+  {
+    key: "budget",
+    label: "₹300 or less",
+    test: (r) => r.costForTwo !== null && r.costForTwo <= 300,
+  },
+];
+
+const SORTS = {
+  relevance: { label: "Relevance" },
+  time: {
+    label: "Delivery time",
+    compare: (a, b) => a.deliveryTime - b.deliveryTime,
+  },
+  rating: { label: "Rating", compare: (a, b) => b.rating - a.rating },
+  costLow: {
+    label: "Cost: low to high",
+    compare: (a, b) => a.costForTwo - b.costForTwo,
+  },
+  costHigh: {
+    label: "Cost: high to low",
+    compare: (a, b) => b.costForTwo - a.costForTwo,
+  },
+};
 
 const Body = () => {
-  const [res, setRes] = useState([]);
-  const [filteredList, setFilteredList] = useState([]);
-  const [searchValue, setSearchValue] = useState("");
+  const [data, setData] = useState(getCachedRestaurants);
+  const [query, setQuery] = useState("");
+  const [cuisine, setCuisine] = useState("");
+  const [activeFilters, setActiveFilters] = useState([]);
+  const [sort, setSort] = useState("relevance");
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    const data = await fetch(
-      "https://www.swiggy.com/dapi/restaurants/list/v5?lat=17.0005383&lng=81.8040345&is-seo-homepage-enabled=true&page_type=DESKTOP_WEB_LISTING"
-    );
-    const json = await data.json();
-    console.log(json);
-    setRes(
-      json?.data?.cards[4]?.card?.card?.gridElements?.infoWithStyle?.restaurants
-    );
-    setFilteredList(
-      json?.data?.cards[4]?.card?.card?.gridElements?.infoWithStyle?.restaurants
-    );
+  const load = () => {
+    setData(null);
+    loadRestaurants().then(setData);
   };
 
-  console.log(res);
+  useEffect(() => {
+    if (!data) load();
+  }, []);
 
-  console.log(filteredList);
+  if (!data) return <Shimmer />;
 
-  console.log(res);
+  const { restaurants, isSample } = data;
+
+  // One circle per cuisine, pictured by the first restaurant that serves it.
+  const categories = new Map();
+  restaurants.forEach((r) =>
+    r.cuisines.forEach((c) => categories.has(c) || categories.set(c, r))
+  );
+
+  const topRated = [...restaurants].sort(SORTS.rating.compare).slice(0, 8);
+
+  const search = query.trim().toLowerCase();
+  const visible = restaurants.filter(
+    (r) =>
+      (!search ||
+        [r.name, ...r.cuisines].some((text) =>
+          text.toLowerCase().includes(search)
+        )) &&
+      (!cuisine || r.cuisines.includes(cuisine)) &&
+      FILTERS.every((f) => !activeFilters.includes(f.key) || f.test(r))
+  );
+  if (SORTS[sort].compare) visible.sort(SORTS[sort].compare);
+
+  const toggleFilter = (key) =>
+    setActiveFilters((keys) =>
+      keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]
+    );
+
+  const clearAll = () => {
+    setQuery("");
+    setCuisine("");
+    setActiveFilters([]);
+  };
 
   return (
-    <div className="body">
-      <div className="filter">
-        <div className="Search">
-          <input
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-          />
-          <button
-            onClick={() => {
-              console.log(res);
-              const filteredList = res.filter((data) =>
-                data.info.name.includes(searchValue)
-              );
-              setFilteredList(filteredList);
-              console.log(filteredList);
-            }}
-          >
-            Search
+    <div className="container home">
+      {isSample && (
+        <div className="notice" role="status">
+          <span>
+            Showing sample restaurants, because live data couldn't be loaded.
+          </span>
+          <button type="button" onClick={load}>
+            Retry
           </button>
         </div>
-        <button
-          className="filter-btn"
-          onClick={() => {
-            const filteredList = res.filter((rest) => rest.info.avgRating > 4);
-            setRes(filteredList);
-          }}
-        >
-          Top Rated Restuarants
-        </button>
-      </div>
-      <div className="search">Search</div>
-
-      {res.length === 0 ? (
-        <Shimmer />
-      ) : (
-        <div className="restaurant-container">
-          {filteredList.map((restaurant) => 
-            <Link
-              to={"/restaurants/" + restaurant?.info?.id}
-              key={restaurant?.info?.id}
-            >
-             <RestaurantCard resData={restaurant} />
-            </Link>
-          )}
-        </div>
       )}
+
+      <form
+        className="search-bar"
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search for restaurants or cuisines"
+          aria-label="Search for restaurants or cuisines"
+        />
+        <SearchIcon />
+      </form>
+
+      <Carousel title="What's on your mind?">
+        {[...categories].map(([name, r]) => (
+          <button
+            type="button"
+            key={name}
+            className="category"
+            aria-pressed={cuisine === name}
+            onClick={() => setCuisine(cuisine === name ? "" : name)}
+          >
+            <span className="category-image">
+              <FoodImage
+                imageId={r.imageId}
+                emoji={r.emoji}
+                name={name}
+                width={288}
+              />
+            </span>
+            {name}
+          </button>
+        ))}
+      </Carousel>
+
+      <Carousel title={`Top rated restaurants in ${CITY}`}>
+        {topRated.map((r) => (
+          <RestaurantCard key={r.id} restaurant={r} />
+        ))}
+      </Carousel>
+
+      <section>
+        <h2>Restaurants with online food delivery in {CITY}</h2>
+        <div className="filters">
+          <select
+            className="chip"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            aria-label="Sort by"
+          >
+            {Object.entries(SORTS).map(([key, { label }]) => (
+              <option key={key} value={key}>
+                Sort: {label}
+              </option>
+            ))}
+          </select>
+          {FILTERS.map(({ key, label }) => (
+            <button
+              type="button"
+              key={key}
+              className="chip"
+              aria-pressed={activeFilters.includes(key)}
+              onClick={() => toggleFilter(key)}
+            >
+              {label}
+              {activeFilters.includes(key) && <span aria-hidden="true">✕</span>}
+            </button>
+          ))}
+        </div>
+
+        {visible.length === 0 ? (
+          <div className="empty">
+            <h3>No restaurants match</h3>
+            <p>Try a different search or remove a filter.</p>
+            <button type="button" className="primary-btn" onClick={clearAll}>
+              Clear all
+            </button>
+          </div>
+        ) : (
+          <div className="grid">
+            {visible.map((r) => (
+              <RestaurantCard key={r.id} restaurant={r} />
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 };

@@ -1,7 +1,11 @@
 const Contact = () => {
   return (
-    <div>
-      <h1> Contact us Page </h1>
+    <div className="container narrow page">
+      <h1>Contact us</h1>
+      <p>
+        Twiggy is a learning project, so there is no support team or order help
+        behind it.
+      </p>
     </div>
   );
 };
