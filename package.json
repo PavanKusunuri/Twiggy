@@ -5,7 +5,9 @@
   "scripts": {
     "start": "parcel index.html",
     "build": "parcel build index.html",
-    "test": "jest"
+    "test": "jest",
+    "build:pages": "node scripts/build-pages.js",
+    "deploy": "npm run build:pages && gh-pages -d dist --dotfiles"
   },
   "repository": {
     "type": "git",
@@ -22,6 +24,7 @@
   },
   "homepage": "https://github.com/PavanKusunuri/NamasteReact#readme",
   "devDependencies": {
+    "gh-pages": "^6.3.0",
     "parcel": "^2.9.3",
     "process": "^0.11.10"
   },

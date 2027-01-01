@@ -43,7 +43,10 @@ const appRouter = createBrowserRouter([
     ],
     errorElement: <ErrorPage />,
   },
-]);
+], {
+  // Set by scripts/build-pages.js; the app sits at the root everywhere else.
+  basename: process.env.BASE_PATH || "/",
+});
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
