@@ -36,8 +36,12 @@ export const parseRestaurants = (json) => {
   (json?.data?.cards ?? []).forEach((card) => {
     const list =
       card?.card?.card?.gridElements?.infoWithStyle?.restaurants ?? [];
-    list.forEach(({ info }) => {
-      if (info?.id && !byId.has(info.id)) byId.set(info.id, toRestaurant(info));
+    list.forEach(({ info, cta }) => {
+      if (!info?.id || byId.has(info.id)) return;
+      const link = cta?.link?.startsWith("https://www.swiggy.com/")
+        ? cta.link
+        : undefined;
+      byId.set(info.id, { ...toRestaurant(info), link });
     });
   });
   return [...byId.values()];
@@ -94,6 +98,11 @@ export const loadRestaurants = async () => {
   }
   cachedList = { restaurants: SAMPLE_RESTAURANTS, isSample: true };
   return cachedList;
+};
+
+export const findRestaurant = async (id) => {
+  const { restaurants } = cachedList ?? (await loadRestaurants());
+  return restaurants.find((r) => r.id === id);
 };
 
 export const loadMenu = async (id) => {
