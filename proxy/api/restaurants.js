@@ -5,6 +5,11 @@
 const LIST_URL =
   "https://www.swiggy.com/dapi/restaurants/list/v5?lat=17.0005383&lng=81.8040345&is-seo-homepage-enabled=true&page_type=DESKTOP_WEB_LISTING";
 
+// Swiggy lays the list out differently for phones, so for them ask for the
+// desktop version, like a browser's "Request desktop site".
+const DESKTOP_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+
 const ALLOWED_ORIGINS = [
   "https://pavankusunuri.github.io",
   "http://localhost:1234",
@@ -40,11 +45,13 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Only GET is supported" });
   }
 
+  const agent = req.headers["user-agent"] ?? "";
+
   try {
     const upstream = await fetch(LIST_URL, {
       headers: {
         accept: "application/json",
-        "user-agent": req.headers["user-agent"] ?? "",
+        "user-agent": /Mobi/.test(agent) ? DESKTOP_AGENT : agent,
       },
       signal: AbortSignal.timeout(7000),
     });
