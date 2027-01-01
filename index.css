@@ -638,6 +638,11 @@ button.quantity.add {
   color: var(--text);
 }
 
+.empty p a {
+  font-weight: 700;
+  color: var(--orange);
+}
+
 .primary-btn {
   display: inline-block;
   padding: 12px 24px;

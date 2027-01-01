@@ -6,6 +6,7 @@ import Shimmer from "./Shimmer";
 import { SearchIcon } from "./Icons";
 import { getCachedRestaurants, loadRestaurants } from "../utils/api";
 import { CITY } from "../utils/constants";
+import { SAMPLE_RESTAURANTS } from "../utils/sampleData";
 
 const FILTERS = [
   { key: "fast", label: "Fast Delivery", test: (r) => r.deliveryTime <= 30 },
@@ -63,6 +64,10 @@ const Body = () => {
   );
 
   const topRated = [...restaurants].sort(SORTS.rating.compare).slice(0, 8);
+
+  // Live data doesn't always carry offers and the like, so only show the
+  // filters that match something.
+  const filters = FILTERS.filter((f) => restaurants.some(f.test));
 
   const search = query.trim().toLowerCase();
   const visible = restaurants.filter(
@@ -158,7 +163,7 @@ const Body = () => {
               </option>
             ))}
           </select>
-          {FILTERS.map(({ key, label }) => (
+          {filters.map(({ key, label }) => (
             <button
               type="button"
               key={key}
@@ -188,6 +193,17 @@ const Body = () => {
           </div>
         )}
       </section>
+
+      {!isSample && (
+        <Carousel
+          title="Demo restaurants: try the menu and cart"
+          note="These are made up for this project. Swiggy doesn't let other apps load real menus."
+        >
+          {SAMPLE_RESTAURANTS.map((r) => (
+            <RestaurantCard key={r.id} restaurant={r} />
+          ))}
+        </Carousel>
+      )}
     </div>
   );
 };

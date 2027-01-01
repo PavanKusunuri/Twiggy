@@ -3,13 +3,44 @@ import { Link, useParams } from "react-router-dom";
 import DishItem from "./DishItem";
 import Shimmer from "./Shimmer";
 import { RatingStar, SearchIcon } from "./Icons";
-import { loadMenu } from "../utils/api";
+import { findRestaurant, loadMenu } from "../utils/api";
 import { useCart } from "../utils/CartContext";
 import { CITY, formatPrice } from "../utils/constants";
+
+const RestaurantHeader = ({ restaurant }) => (
+  <>
+    <p className="breadcrumbs">
+      <Link to="/">Home</Link> / {CITY} / <span>{restaurant.name}</span>
+    </p>
+    <h1>{restaurant.name}</h1>
+
+    <div className="info-panel">
+      <div className="info-card">
+        <p className="info-line">
+          <RatingStar />
+          {restaurant.rating || "New"}
+          {restaurant.costForTwo && (
+            <span>• {formatPrice(restaurant.costForTwo)} for two</span>
+          )}
+        </p>
+        <p className="cuisines">{restaurant.cuisines.join(", ")}</p>
+        <p className="info-muted">
+          {[
+            restaurant.area,
+            restaurant.deliveryTime && `${restaurant.deliveryTime} mins`,
+          ]
+            .filter(Boolean)
+            .join(" • ")}
+        </p>
+      </div>
+    </div>
+  </>
+);
 
 const MenuPage = ({ resId }) => {
   const [menu, setMenu] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [listed, setListed] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [vegOnly, setVegOnly] = useState(false);
@@ -20,14 +51,45 @@ const MenuPage = ({ resId }) => {
     setFailed(false);
     loadMenu(resId)
       .then((result) => current && setMenu(result))
-      .catch((error) => {
+      .catch(async (error) => {
         console.warn("Could not load the menu:", error);
-        if (current) setFailed(true);
+        // The list may still know the restaurant, even without its menu.
+        const found = await findRestaurant(resId);
+        if (!current) return;
+        setListed(found);
+        setFailed(true);
       });
     return () => {
       current = false;
     };
   }, [resId, attempt]);
+
+  if (failed && listed) {
+    return (
+      <div className="container narrow menu">
+        <RestaurantHeader restaurant={listed} />
+        <div className="empty">
+          <h2>Menu not available here</h2>
+          <p>Swiggy doesn't let other apps load its menus.</p>
+          {listed.link && (
+            <a
+              className="primary-btn"
+              href={listed.link}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View menu on Swiggy
+            </a>
+          )}
+          <p>
+            <Link to="/restaurants/sample-1">
+              Try the menu and cart with a demo restaurant
+            </Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (failed) {
     return (
@@ -64,31 +126,7 @@ const MenuPage = ({ resId }) => {
 
   return (
     <div className="container narrow menu">
-      <p className="breadcrumbs">
-        <Link to="/">Home</Link> / {CITY} / <span>{restaurant.name}</span>
-      </p>
-      <h1>{restaurant.name}</h1>
-
-      <div className="info-panel">
-        <div className="info-card">
-          <p className="info-line">
-            <RatingStar />
-            {restaurant.rating || "New"}
-            {restaurant.costForTwo && (
-              <span>• {formatPrice(restaurant.costForTwo)} for two</span>
-            )}
-          </p>
-          <p className="cuisines">{restaurant.cuisines.join(", ")}</p>
-          <p className="info-muted">
-            {[
-              restaurant.area,
-              restaurant.deliveryTime && `${restaurant.deliveryTime} mins`,
-            ]
-              .filter(Boolean)
-              .join(" • ")}
-          </p>
-        </div>
-      </div>
+      <RestaurantHeader restaurant={restaurant} />
 
       <form
         className="search-bar"
