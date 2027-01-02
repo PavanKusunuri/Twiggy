@@ -4,6 +4,7 @@ import Footer from "./components/Footer";
 import Body from "./components/Body";
 import About from "./components/About";
 import Contact from "./components/Contact";
+import Credits from "./components/Credits";
 import Cart from "./components/Cart";
 import ErrorPage from "./components/Error";
 import RestaurantMenu from "./components/RestaurantMenu";
@@ -39,6 +40,7 @@ const appRouter = createBrowserRouter([
       { path: "/about", element: <About /> },
       { path: "/contact", element: <Contact /> },
       { path: "/cart", element: <Cart /> },
+      { path: "/credits", element: <Credits /> },
       { path: "/restaurants/:resId", element: <RestaurantMenu /> },
     ],
     errorElement: <ErrorPage />,
