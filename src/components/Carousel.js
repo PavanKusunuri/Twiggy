@@ -1,6 +1,6 @@
 import { useRef } from "react";
 
-const Carousel = ({ title, note, children }) => {
+const Carousel = ({ title, children }) => {
   const track = useRef(null);
 
   const scroll = (direction) =>
@@ -22,7 +22,6 @@ const Carousel = ({ title, note, children }) => {
           </button>
         </div>
       </div>
-      {note && <p className="info-muted">{note}</p>}
       <div className="scroller" ref={track}>
         {children}
       </div>

@@ -7,8 +7,8 @@ const About = () => {
         after Swiggy. It is not affiliated with Swiggy.
       </p>
       <p>
-        The restaurant list is read from Swiggy. The demo restaurants and their
-        menus are made up.
+        All the restaurants, menus and prices here are mock data, so none of them
+        are real.
       </p>
     </div>
   );

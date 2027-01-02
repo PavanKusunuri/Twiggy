@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import DishItem from "./DishItem";
 import Shimmer from "./Shimmer";
 import { RatingStar, SearchIcon } from "./Icons";
-import { findRestaurant, loadMenu } from "../utils/api";
+import { loadMenu } from "../utils/api";
 import { useCart } from "../utils/CartContext";
 import { CITY, formatPrice } from "../utils/constants";
 
@@ -39,73 +39,28 @@ const RestaurantHeader = ({ restaurant }) => (
 
 const MenuPage = ({ resId }) => {
   const [menu, setMenu] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [listed, setListed] = useState(null);
-  const [attempt, setAttempt] = useState(0);
+  const [notFound, setNotFound] = useState(false);
   const [query, setQuery] = useState("");
   const [vegOnly, setVegOnly] = useState(false);
   const { count, total } = useCart();
 
   useEffect(() => {
     let current = true;
-    setFailed(false);
     loadMenu(resId)
       .then((result) => current && setMenu(result))
-      .catch(async (error) => {
-        console.warn("Could not load the menu:", error);
-        // The list may still know the restaurant, even without its menu.
-        const found = await findRestaurant(resId);
-        if (!current) return;
-        setListed(found);
-        setFailed(true);
-      });
+      .catch(() => current && setNotFound(true));
     return () => {
       current = false;
     };
-  }, [resId, attempt]);
+  }, [resId]);
 
-  if (failed && listed) {
-    return (
-      <div className="container narrow menu">
-        <RestaurantHeader restaurant={listed} />
-        <div className="empty">
-          <h2>Menu not available here</h2>
-          <p>Swiggy doesn't let other apps load its menus.</p>
-          {listed.link && (
-            <a
-              className="primary-btn"
-              href={listed.link}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View menu on Swiggy
-            </a>
-          )}
-          <p>
-            <Link to="/restaurants/sample-1">
-              Try the menu and cart with a demo restaurant
-            </Link>
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (failed) {
+  if (notFound) {
     return (
       <div className="container empty">
-        <h2>We couldn't load this menu</h2>
-        <p>Check your connection and try again.</p>
-        <button
-          type="button"
-          className="primary-btn"
-          onClick={() => setAttempt(attempt + 1)}
-        >
-          Retry
-        </button>
-        <p>
-          <Link to="/">Back to restaurants</Link>
-        </p>
+        <h2>Restaurant not found</h2>
+        <Link to="/" className="primary-btn">
+          See restaurants near you
+        </Link>
       </div>
     );
   }
