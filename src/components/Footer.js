@@ -5,7 +5,7 @@ const Footer = () => (
     <div className="container footer-inner">
       <div>
         <strong>Twiggy</strong>
-        <p>A React learning project inspired by Swiggy. Not affiliated with Swiggy.</p>
+        <p>A React learning project inspired by Swiggy. Not affiliated with Swiggy. Restaurants and menus are made up.</p>
       </div>
       <nav>
         <Link to="/">Home</Link>

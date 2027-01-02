@@ -3,13 +3,13 @@ import FoodImage from "./FoodImage";
 import { RatingStar } from "./Icons";
 
 const RestaurantCard = ({ restaurant }) => {
-  const { id, name, imageId, emoji, cuisines, rating, deliveryTime, area, offer } =
+  const { id, name, emoji, cuisines, rating, deliveryTime, area, offer } =
     restaurant;
 
   return (
     <Link to={`/restaurants/${id}`} className="card">
       <div className="card-image">
-        <FoodImage imageId={imageId} emoji={emoji} name={name} />
+        <FoodImage emoji={emoji} name={name} />
         {offer && <div className="card-offer">{offer}</div>}
       </div>
       <div className="card-body">

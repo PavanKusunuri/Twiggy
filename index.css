@@ -191,25 +191,6 @@ main {
 
 /* Home */
 
-.notice {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: #fff3ec;
-  font-size: 14px;
-}
-
-.notice button {
-  border: 0;
-  background: none;
-  font-weight: 700;
-  color: var(--orange);
-}
-
 .search-bar {
   display: flex;
   align-items: center;

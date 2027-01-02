@@ -1,4 +1,4 @@
-// Made-up restaurants, shown only when live data can't be loaded.
+// Mock data for the whole app. Every restaurant, dish and price is made up.
 
 const restaurant = (id, name, emoji, cuisines, rating, deliveryTime, area, costForTwo, offer = "", isVeg = false) => ({
   id: `sample-${id}`,
@@ -13,17 +13,27 @@ const restaurant = (id, name, emoji, cuisines, rating, deliveryTime, area, costF
   isVeg,
 });
 
-export const SAMPLE_RESTAURANTS = [
+export const RESTAURANTS = [
   restaurant(1, "Godavari Biryani House", "🍛", ["Biryani", "North Indian"], 4.4, 28, "Danavaipeta", 400, "50% OFF UPTO ₹100"),
   restaurant(2, "Crust & Co.", "🍕", ["Pizzas", "Beverages"], 4.1, 35, "T Nagar", 500, "₹125 OFF ABOVE ₹399"),
   restaurant(3, "Filter Kaapi Tiffins", "🥞", ["South Indian", "Beverages"], 4.6, 22, "Innespeta", 200, "ITEMS AT ₹49", true),
   restaurant(4, "Burger Barn", "🍔", ["Burgers", "Beverages"], 4.0, 30, "Morampudi", 350, "60% OFF UPTO ₹120"),
   restaurant(5, "Sweet Lagoon", "🍮", ["Sweets", "Desserts"], 4.7, 25, "Kambala Cheruvu", 250, "", true),
-  restaurant(6, "Wok This Way", "🍜", ["Chinese"], 3.8, 40, "Prakash Nagar", 350, "20% OFF UPTO ₹50"),
+  restaurant(6, "Wok This Way", "🍜", ["Chinese", "Momos"], 3.8, 40, "Prakash Nagar", 350, "20% OFF UPTO ₹50"),
   restaurant(7, "Scoop Theory", "🍨", ["Ice Cream", "Desserts"], 4.5, 18, "Danavaipeta", 200, "BUY 1 GET 1", true),
   restaurant(8, "Tandoor Tales", "🍗", ["North Indian", "Rolls"], 4.2, 33, "Aryapuram", 450),
-  restaurant(9, "Green Leaf Meals", "🥗", ["North Indian", "South Indian"], 3.9, 27, "Seethampeta", 300, "₹75 OFF ABOVE ₹249", true),
+  restaurant(9, "Green Leaf Meals", "🥗", ["Andhra", "South Indian"], 3.9, 27, "Seethampeta", 300, "₹75 OFF ABOVE ₹249", true),
   restaurant(10, "Rolls on Wheels", "🌯", ["Rolls", "Chinese"], 4.3, 24, "Innespeta", 250, "40% OFF UPTO ₹80"),
+  restaurant(11, "Andhra Spice Kitchen", "🌶️", ["Andhra", "Biryani"], 4.3, 32, "Morampudi", 400, "30% OFF UPTO ₹75"),
+  restaurant(12, "Momo Junction", "🥟", ["Momos", "Chinese"], 4.1, 26, "T Nagar", 250),
+  restaurant(13, "The Cake Cabin", "🎂", ["Cakes", "Desserts"], 4.5, 38, "Prakash Nagar", 450, "FREE DELIVERY", true),
+  restaurant(14, "Dosa District", "🥞", ["South Indian"], 4.2, 20, "Aryapuram", 150, "ITEMS AT ₹39", true),
+  restaurant(15, "Charminar Dum Biryani", "🍛", ["Biryani"], 3.9, 42, "Seethampeta", 350, "60% OFF UPTO ₹120"),
+  restaurant(16, "Patty Republic", "🍔", ["Burgers", "Rolls"], 4.4, 29, "Danavaipeta", 400),
+  restaurant(17, "Punjabi Rasoi", "🍲", ["North Indian"], 4.0, 36, "Kambala Cheruvu", 500, "₹100 OFF ABOVE ₹349"),
+  restaurant(18, "Slice Street", "🍕", ["Pizzas", "Burgers"], 3.7, 45, "Innespeta", 300, "50% OFF UPTO ₹90"),
+  restaurant(19, "Juice Garden", "🥤", ["Beverages", "Ice Cream"], 4.6, 17, "T Nagar", 150, "", true),
+  restaurant(20, "Mithai Mahal", "🍬", ["Sweets"], 4.8, 31, "Aryapuram", 300, "10% OFF", true),
 ];
 
 const dish = (name, description, price, isVeg, emoji) => ({
@@ -35,6 +45,19 @@ const dish = (name, description, price, isVeg, emoji) => ({
 });
 
 const DISHES = {
+  Andhra: [
+    dish("Andhra Veg Meals", "Rice with pappu, curry, pickle, curd and podi.", 149, true, "🍱"),
+    dish("Gongura Chicken", "Chicken cooked with tangy sorrel leaves.", 279, false, "🍗"),
+    dish("Pesarattu Upma", "Green gram crepe folded over upma.", 99, true, "🫓"),
+  ],
+  Momos: [
+    dish("Veg Steamed Momos (6 pcs)", "Dumplings filled with cabbage and carrot.", 99, true, "🥟"),
+    dish("Chicken Fried Momos (6 pcs)", "Crisp chicken dumplings with chilli dip.", 139, false, "🥟"),
+  ],
+  Cakes: [
+    dish("Black Forest Cake (500g)", "Chocolate sponge with cream and cherries.", 449, true, "🎂"),
+    dish("Butterscotch Pastry", "A single slice with crunchy praline.", 89, true, "🍰"),
+  ],
   Biryani: [
     dish("Chicken Dum Biryani", "Basmati rice layered with spiced chicken and cooked on a slow flame.", 249, false, "🍛"),
     dish("Veg Dum Biryani", "Seasonal vegetables and saffron rice, served with raita.", 199, true, "🍛"),
@@ -87,7 +110,7 @@ const DISHES = {
   ],
 };
 
-export const sampleMenu = (restaurantInfo) => ({
+export const mockMenu = (restaurantInfo) => ({
   restaurant: restaurantInfo,
   categories: restaurantInfo.cuisines.map((title) => ({
     title,

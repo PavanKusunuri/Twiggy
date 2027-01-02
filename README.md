@@ -16,17 +16,7 @@ branch, using `.github/workflows/deploy.yml`. To deploy by hand:
 
 `/Twiggy/version.txt` on the live site shows which commit is deployed.
 
-## Live restaurant data
+## Data
 
-Browsers can't read Swiggy directly, so the list comes through a small Vercel
-function in `proxy/`, deployed as the `twiggy-proxy` project. It serves one
-fixed request, cached for 10 minutes. Menus aren't available, because Swiggy
-puts a bot check in front of them.
-
-To redeploy it after a change:
-
-    cd proxy && npx vercel --prod
-
-To switch live data off, pause the `twiggy-proxy` project in Vercel. The site
-then shows sample restaurants. Note that Swiggy hasn't approved this use, and
-Vercel's fair use rules restrict proxies and scrapers.
+The app uses mock data from `src/utils/mockData.js`. Every restaurant, dish and
+price in it is made up, and the app calls no food delivery service.

@@ -4,9 +4,8 @@ import FoodImage from "./FoodImage";
 import RestaurantCard from "./RestaurantCard";
 import Shimmer from "./Shimmer";
 import { SearchIcon } from "./Icons";
-import { getCachedRestaurants, loadRestaurants } from "../utils/api";
+import { loadRestaurants } from "../utils/api";
 import { CITY } from "../utils/constants";
-import { SAMPLE_RESTAURANTS } from "../utils/sampleData";
 
 const FILTERS = [
   { key: "fast", label: "Fast Delivery", test: (r) => r.deliveryTime <= 30 },
@@ -38,24 +37,17 @@ const SORTS = {
 };
 
 const Body = () => {
-  const [data, setData] = useState(getCachedRestaurants);
+  const [restaurants, setRestaurants] = useState(null);
   const [query, setQuery] = useState("");
   const [cuisine, setCuisine] = useState("");
   const [activeFilters, setActiveFilters] = useState([]);
   const [sort, setSort] = useState("relevance");
 
-  const load = () => {
-    setData(null);
-    loadRestaurants().then(setData);
-  };
-
   useEffect(() => {
-    if (!data) load();
+    loadRestaurants().then(setRestaurants);
   }, []);
 
-  if (!data) return <Shimmer />;
-
-  const { restaurants, isSample } = data;
+  if (!restaurants) return <Shimmer />;
 
   // One circle per cuisine, pictured by the first restaurant that serves it.
   const categories = new Map();
@@ -64,10 +56,6 @@ const Body = () => {
   );
 
   const topRated = [...restaurants].sort(SORTS.rating.compare).slice(0, 8);
-
-  // Live data doesn't always carry offers and the like, so only show the
-  // filters that match something.
-  const filters = FILTERS.filter((f) => restaurants.some(f.test));
 
   const search = query.trim().toLowerCase();
   const visible = restaurants.filter(
@@ -94,17 +82,6 @@ const Body = () => {
 
   return (
     <div className="container home">
-      {isSample && (
-        <div className="notice" role="status">
-          <span>
-            Showing sample restaurants, because live data couldn't be loaded.
-          </span>
-          <button type="button" onClick={load}>
-            Retry
-          </button>
-        </div>
-      )}
-
       <form
         className="search-bar"
         role="search"
@@ -131,10 +108,8 @@ const Body = () => {
           >
             <span className="category-image">
               <FoodImage
-                imageId={r.imageId}
                 emoji={r.emoji}
                 name={name}
-                width={288}
               />
             </span>
             {name}
@@ -163,7 +138,7 @@ const Body = () => {
               </option>
             ))}
           </select>
-          {filters.map(({ key, label }) => (
+          {FILTERS.map(({ key, label }) => (
             <button
               type="button"
               key={key}
@@ -194,16 +169,6 @@ const Body = () => {
         )}
       </section>
 
-      {!isSample && (
-        <Carousel
-          title="Demo restaurants: try the menu and cart"
-          note="These are made up for this project. Swiggy doesn't let other apps load real menus."
-        >
-          {SAMPLE_RESTAURANTS.map((r) => (
-            <RestaurantCard key={r.id} restaurant={r} />
-          ))}
-        </Carousel>
-      )}
     </div>
   );
 };
