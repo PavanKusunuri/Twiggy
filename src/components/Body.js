@@ -6,6 +6,7 @@ import Shimmer from "./Shimmer";
 import { SearchIcon } from "./Icons";
 import { loadRestaurants } from "../utils/api";
 import { CITY } from "../utils/constants";
+import { CUISINE_PHOTOS } from "../utils/mockData";
 
 const FILTERS = [
   { key: "fast", label: "Fast Delivery", test: (r) => r.deliveryTime <= 30 },
@@ -49,11 +50,7 @@ const Body = () => {
 
   if (!restaurants) return <Shimmer />;
 
-  // One circle per cuisine, pictured by the first restaurant that serves it.
-  const categories = new Map();
-  restaurants.forEach((r) =>
-    r.cuisines.forEach((c) => categories.has(c) || categories.set(c, r))
-  );
+  const categories = [...new Set(restaurants.flatMap((r) => r.cuisines))];
 
   const topRated = [...restaurants].sort(SORTS.rating.compare).slice(0, 8);
 
@@ -98,7 +95,7 @@ const Body = () => {
       </form>
 
       <Carousel title="What's on your mind?">
-        {[...categories].map(([name, r]) => (
+        {categories.map((name) => (
           <button
             type="button"
             key={name}
@@ -107,10 +104,8 @@ const Body = () => {
             onClick={() => setCuisine(cuisine === name ? "" : name)}
           >
             <span className="category-image">
-              <FoodImage
-                emoji={r.emoji}
-                name={name}
-              />
+              {/* No alt text: the button is already labelled. */}
+              <FoodImage src={CUISINE_PHOTOS[name]} alt="" />
             </span>
             {name}
           </button>

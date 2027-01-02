@@ -18,7 +18,7 @@ const DishItem = ({ dish, restaurant }) => {
       </div>
       <div className="dish-side">
         <div className="dish-image">
-          <FoodImage emoji={dish.emoji} name={dish.name} />
+          <FoodImage src={dish.image} alt={dish.name} />
         </div>
         <QuantityButton
           name={dish.name}

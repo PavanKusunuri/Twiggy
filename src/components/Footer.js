@@ -11,6 +11,7 @@ const Footer = () => (
         <Link to="/">Home</Link>
         <Link to="/about">About us</Link>
         <Link to="/contact">Contact us</Link>
+        <Link to="/credits">Photo credits</Link>
       </nav>
     </div>
   </footer>
